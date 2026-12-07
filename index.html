@@ -263,7 +263,15 @@ const P=[
 {f:'m021',d:[2026,10,22],t:'Kemeja garis',c:'Kemeja garis biru dan celana krem. Rapi sekali.',m:['gaya']},
 {f:'m019',d:[2026,10,23],t:'Kacamata hitam',c:'Kacamata hitam dan kaos biru. Siap jalan-jalan.',m:['gaya','petualang']},
 {f:'m014',d:[2026,10,24],t:'Montir cilik',c:'Seragam pemadam, berbaring di bawah mobil mainan.',m:['main']},
-{f:'m013',d:[2026,10,24],t:'Panjat jaring',c:'Memanjat jaring tali di taman bermain.',m:['petualang','main']}
+{f:'m013',d:[2026,10,24],t:'Panjat jaring',c:'Memanjat jaring tali di taman bermain.',m:['petualang','main']},
+{f:'k01',d:[2026,10,24],t:'Kacamata bengkel',c:'Kacamata pelindung dan jaket pemadam. Siap memperbaiki mobil.',m:['main','gaya']},
+{f:'k02',d:[2026,10,24],t:'Cek kolong mobil',c:'Berbaring di papan montir sambil memeriksa mobil biru.',m:['main']},
+{f:'k03',d:[2026,10,20],t:'Pose di sepeda',c:'Helm terpasang, jari di pipi. Pose dulu sebelum jalan.',m:['petualang','gaya']},
+{f:'k04',d:[2026,10,20],t:'Siap gowes',c:'Helm hitam, kaos biru, dan sepeda baru. Ayo jalan!',m:['petualang','ceria']},
+{f:'k05',d:[2026,0,19],t:'Kacamata bulat',c:'Polo merah dan kacamata bulat. Menyapa semua orang.',m:['ceria','gaya']},
+{f:'k06',d:[2026,5,27],t:'Senyum melirik',c:'Kaos tanpa lengan dan celana kargo. Senyum sambil melirik.',m:['gaya','ceria']},
+{f:'k07',d:[2026,5,27],t:'Bibir monyong',c:'Tangan di belakang, pose bibir monyong andalan.',m:['gaya']},
+{f:'k08',d:[2026,5,27],t:'Gaya santai',c:'Berdiri santai di depan tembok putih dengan senyum lebar.',m:['gaya','ceria']}
 ].map(p=>{const dt=new Date(...p.d);return{...p,dt,a:ageAt(dt),src:`img/kai-${p.f}.jpg`,ds:`${p.d[2]} ${MON[p.d[1]]} ${p.d[0]}`}}).sort((a,b)=>a.dt-b.dt);
 const LABEL={ceria:'Ceria',gaya:'Bergaya',petualang:'Petualang',main:'Bermain'};
 document.getElementById('age').textContent=ageTxt(ageAt(new Date()));
