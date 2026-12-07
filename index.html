@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kai Profil Kolaborasi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a little boy's profile, playful and warm, not a sales page
+   IDEA a toy box of moods: pick a mood and the whole page changes colour, like swapping crayons
+   PICTURE a deck of real polaroids of Kai you can shuffle by tapping
+   COLOUR one mood colour fills the top band (sun, coral, sky, grape), white paper below, near-black ink
+   TYPE Baloo 2 for display, Nunito for text
+   LAYOUT laptop: mood picker and name left, photo deck right; phone: name, deck, mood picker */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121426);--ink:light-dark(#1c1b29,#f4f2ea);--soft:light-dark(#5d5b6e,#b8b6c8);--line:light-dark(#ecebf2,#272a45);--card:light-dark(#f7f6fb,#1b1e36);--m:#ffc23a;--mInk:#1c1b29;--paper:#fffefb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-mood=gaya]{--m:#ff6b57;--mInk:#1c1b29}
+body[data-mood=petualang]{--m:#2d7ff9;--mInk:#ffffff}
+body[data-mood=main]{--m:#7a5af5;--mInk:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,48px);font-weight:800}
+h3{font-size:22px;font-weight:700}
+p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.band{padding-block:clamp(40px,6vw,84px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:18px;color:var(--soft);max-width:60ch;margin-top:12px}
+.top{background:var(--m);color:var(--mInk);transition:background-color .5s,color .5s;overflow:hidden}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.hi{font:800 22px "Baloo 2",sans-serif}
+.name{font-size:clamp(110px,18vw,220px);font-weight:800;letter-spacing:-.05em;line-height:.85;margin-top:4px}
+.sub{font-size:19px;margin-top:14px;max-width:40ch;font-weight:600}
+.age{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;font-weight:800}
+.age b{font:800 30px "Baloo 2",sans-serif;display:block;line-height:1;white-space:nowrap}
+.age small{font-size:14px;opacity:.85}
+.moods{margin-top:30px}
+.moods p{font-weight:800;font-size:15px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:46px;padding:8px 18px;border-radius:999px;border:2.5px solid currentColor;background:transparent;font-weight:800;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .15s}
+.chip i{width:14px;height:14px;border-radius:50%;border:2px solid currentColor}
+.chip[data-m=ceria] i{background:#ffc23a}.chip[data-m=gaya] i{background:#ff6b57}.chip[data-m=petualang] i{background:#2d7ff9}.chip[data-m=main] i{background:#7a5af5}
+.chip:hover{transform:translateY(-2px)}
+.chip[aria-pressed=true]{background:var(--mInk);color:var(--m)}
+.deckbox{display:grid;justify-items:center;gap:14px}
+.deck{position:relative;width:min(380px,78vw);aspect-ratio:3/4.15;border:0;background:none;padding:0;cursor:pointer}
+.pol{position:absolute;inset:0;background:var(--paper);padding:12px 12px 52px;border-radius:8px;box-shadow:0 2px 0 rgba(0,0,0,.08),0 22px 34px -20px rgba(0,0,0,.6);color:#1c1b29;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s}
+.pol img{width:100%;height:100%;object-fit:cover;border-radius:3px}
+.pol span{position:absolute;left:16px;right:16px;bottom:12px;font:700 19px "Baloo 2",sans-serif;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pol span small{font:700 13px Nunito,sans-serif;color:#6c6a80;margin-left:6px}
+.pol.out{transform:translate(70%,-6%) rotate(18deg)!important;opacity:0}
+.hint{font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px}
+.dots{display:flex;gap:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.3}
+.dots i.on{opacity:1}
+.edge{display:block;width:100%;height:40px;margin-top:28px}
+.edge path{fill:var(--bg)}
+.grow .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.gframe{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/5;max-height:640px;width:100%;background:var(--card)}
+.gframe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;transition:opacity .35s}
+.gframe .tag{position:absolute;left:16px;top:16px;background:var(--m);color:var(--mInk);border-radius:999px;padding:6px 14px;font:800 16px "Baloo 2",sans-serif;transition:background-color .5s,color .5s}
+.big{font:800 clamp(48px,7vw,84px)/1 "Baloo 2",sans-serif;letter-spacing:-.03em;margin-top:18px;white-space:nowrap}
+.gcap{font-size:19px;margin-top:8px;min-height:3.2em}
+.gdate{color:var(--soft);font-weight:800;font-size:15px}
+.range{margin-top:22px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:99px;background:linear-gradient(90deg,var(--m) var(--p,0%),var(--line) var(--p,0%))}
+input[type=range]::-moz-range-track{height:12px;border-radius:99px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:12px;border-radius:99px;background:var(--m)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-11px;border-radius:50%;background:var(--paper);border:5px solid var(--ink);box-shadow:0 4px 10px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--paper);border:5px solid var(--ink)}
+.ticks{display:flex;justify-content:space-between;font-size:14px;font-weight:800;color:var(--soft)}
+.steps{display:flex;gap:10px;margin-top:14px}
+.steps button{width:48px;height:48px;border-radius:50%;border:2.5px solid var(--ink);background:transparent;font:800 22px "Baloo 2",sans-serif;cursor:pointer}
+.steps button:hover{background:var(--ink);color:var(--bg)}
+.favs{background:var(--card)}
+.favgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:28px}
+.fav{position:relative;border:0;padding:0;border-radius:24px;overflow:hidden;aspect-ratio:3/4;cursor:pointer;background:var(--card);text-align:left}
+.fav img{width:100%;height:100%;object-fit:cover;transition:transform .5s,filter .4s}
+.fav .front{position:absolute;left:0;right:0;bottom:0;padding:16px 18px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff}
+.fav .front small{display:block;font-weight:800;font-size:13px;opacity:.9}
+.fav .back{position:absolute;inset:0;padding:20px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;background:var(--m);color:var(--mInk);opacity:0;transition:opacity .35s,background-color .5s}
+.fav .back p{font-size:16px;font-weight:600}
+.fav.open .back{opacity:1}
+.fav:hover img{transform:scale(1.05)}
+.gal-top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px}
+.gal .chips .chip{border-color:var(--ink)}
+.gal .chips .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px;margin-top:26px}
+.tile{aspect-ratio:3/4;border:0;padding:0;width:100%;border-radius:18px;overflow:hidden;cursor:zoom-in;background:var(--card);display:block;position:relative;animation:pop .35s both}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tile span{position:absolute;left:10px;bottom:10px;background:var(--paper);color:#1c1b29;border-radius:999px;padding:3px 12px;font-weight:800;font-size:13px}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+.count{color:var(--soft);font-weight:800;font-size:15px}
+dialog{border:0;padding:0;background:transparent;max-width:min(92vw,560px);width:100%;color:#1c1b29}
+dialog::backdrop{background:rgba(12,12,22,.82)}
+.lb{background:var(--paper);border-radius:16px;padding:12px 12px 16px}
+.lb img{width:100%;max-height:72vh;object-fit:contain;border-radius:8px;background:#eee}
+.lbbar{display:flex;align-items:center;gap:10px;margin-top:12px}
+.lbbar div{margin-right:auto}
+.lbbar b{font:700 20px "Baloo 2",sans-serif;display:block;line-height:1.2}
+.lbbar small{font-weight:800;color:#6c6a80}
+.lbbar button{width:44px;height:44px;border-radius:50%;border:2px solid #1c1b29;background:#fff;font:800 20px "Baloo 2",sans-serif;cursor:pointer}
+.reach{border-top:2px solid var(--line)}
+.reach .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:center}
+.reach p{color:var(--soft);max-width:56ch;margin-top:8px}
+.reach dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0;font-size:16px}
+.reach dt{font-weight:800;color:var(--soft)}
+.reach dd{margin:0;font-weight:800;overflow-wrap:anywhere}
+.reach dd a{text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--m)}
+.copy{border:0;background:none;color:var(--soft);font-weight:800;font-size:14px;cursor:pointer;padding:4px 6px;margin-left:4px;text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,90px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:800;transition:transform .25s;z-index:50}
+.toast.on{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:980px){.favgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.top .wrap,.grow .wrap,.reach .wrap{grid-template-columns:minmax(0,1fr)}.top .wrap>.txt{display:contents}.hi{order:1}.name{order:2}.sub{order:3}.deckbox{order:4;margin-top:8px}.age{order:5}.moods{order:6}}
+@media(max-width:600px){.favgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fav .front{padding:12px}.fav h3{font-size:18px}.fav .back p{font-size:14px}}
+</style>
+</head>
+<body data-mood="ceria">
+
+<header class="top band">
+<div class="wrap">
+<div class="txt">
+<p class="hi">Halo, aku</p>
+<h1 class="name">Kai</h1>
+<p class="sub">Anak laki-laki dari Bali yang suka tertawa, suka main di luar, dan suka mencoba hal baru.</p>
+<div class="age">
+<div><small>Umur</small><b id="age">3 tahun</b></div>
+<div><small>Lahir</small><b>9 Sep 2023</b></div>
+<div><small>Tinggal di</small><b>Bali</b></div>
+</div>
+<div class="moods">
+<p>Pilih mood Kai hari ini</p>
+<div class="chips" id="moodChips" role="group" aria-label="Pilih mood">
+<button class="chip" data-m="ceria" aria-pressed="true"><i></i>Ceria</button>
+<button class="chip" data-m="gaya" aria-pressed="false"><i></i>Bergaya</button>
+<button class="chip" data-m="petualang" aria-pressed="false"><i></i>Petualang</button>
+<button class="chip" data-m="main" aria-pressed="false"><i></i>Bermain</button>
+</div>
+</div>
+</div>
+<div class="deckbox">
+<button class="deck" id="deck" type="button" aria-label="Foto Kai. Ketuk untuk foto berikutnya"></button>
+<p class="hint"><span>Ketuk fotonya untuk ganti</span><span class="dots" id="dots"></span></p>
+</div>
+</div>
+<svg class="edge" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V22C150 2 300 2 450 18s300 20 450 2 300-16 300-16v36z"/></svg>
+</header>
+
+<section class="band grow" id="tumbuh">
+<div class="wrap">
+<div class="gframe"><img id="gImg" alt=""><span class="tag" id="gTag"></span></div>
+<div>
+<h2>Geser untuk lihat Kai tumbuh</h2>
+<p class="big" id="gAge">2 tahun</p>
+<p class="gdate" id="gDate"></p>
+<p class="gcap" id="gCap"></p>
+<div class="range">
+<label for="gRange" class="gdate">Umur Kai</label>
+<input type="range" id="gRange" min="0" step="1" value="0">
+<div class="ticks"><span id="tMin"></span><span id="tMax"></span></div>
+</div>
+<div class="steps"><button type="button" id="gPrev" aria-label="Lebih muda">‹</button><button type="button" id="gNext" aria-label="Lebih besar">›</button></div>
+</div>
+</div>
+</section>
+
+<section class="band favs" id="favorit">
+<div class="wrap">
+<h2>Hal favorit Kai</h2>
+<p class="lead">Ketuk kartunya untuk tahu ceritanya.</p>
+<div class="favgrid" id="favs"></div>
+</div>
+</section>
+
+<section class="band gal" id="galeri">
+<div class="wrap">
+<div class="gal-top">
+<div><h2>Album Kai</h2><p class="lead">Foto asli dari album keluarga, dari umur 1 sampai 3 tahun. Ketuk foto untuk melihat lebih besar.</p></div>
+<div><div class="chips" id="galChips" role="group" aria-label="Saring foto"></div><p class="count" id="count" style="margin-top:10px"></p></div>
+</div>
+<div class="grid" id="grid"></div>
+</div>
+</section>
+
+<footer class="band reach" id="kontak">
+<div class="wrap">
+<div>
+<h3>Mau kenal Kai lebih dekat?</h3>
+<p>Profil ini dikelola oleh orang tua Kai. Untuk kerja sama atau pertanyaan, silakan hubungi kami.</p>
+</div>
+<dl>
+<dt>Email</dt><dd><a href="mailto:kaiebenhaezercalvin@gmail.com">kaiebenhaezercalvin@gmail.com</a><button class="copy" data-copy="kaiebenhaezercalvin@gmail.com">salin</button></dd>
+<dt>WhatsApp</dt><dd><a href="https://wa.me/6281246610808" target="_blank" rel="noopener">0812-4661-0808</a><button class="copy" data-copy="081246610808">salin</button></dd>
+<dt>Instagram</dt><dd><a href="https://www.instagram.com/kaiebenhaezer/" target="_blank" rel="noopener">@kaiebenhaezer</a></dd>
+<dt>TikTok</dt><dd><a href="https://www.tiktok.com/@kaidutt" target="_blank" rel="noopener">@kaidutt</a></dd>
+</dl>
+</div>
+</footer>
+
+<dialog id="lb" aria-label="Foto Kai">
+<div class="lb">
+<img id="lbImg" alt="">
+<div class="lbbar"><div><b id="lbT"></b><small id="lbD"></small></div><button type="button" id="lbPrev" aria-label="Foto sebelumnya">‹</button><button type="button" id="lbNext" aria-label="Foto berikutnya">›</button><button type="button" id="lbClose" aria-label="Tutup">×</button></div>
+</div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const BIRTH=new Date(2023,8,9);
+const MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const ageAt=d=>{let y=d.getFullYear()-BIRTH.getFullYear(),m=d.getMonth()-BIRTH.getMonth();if(d.getDate()<BIRTH.getDate())m--;if(m<0){y--;m+=12}return{y,m}};
+const ageTxt=({y,m})=>y<1?m+' bulan':(m?y+' tahun '+m+' bulan':y+' tahun');
+const ageShort=({y,m})=>y<1?m+' bln':(m?y+' th '+m+' bln':y+' th');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=[
+{f:'124',d:[2025,6,11],t:'Main di taman',c:'Kemeja motif tropis dan rumput yang luas. Kai siap jalan-jalan.',m:['petualang','gaya']},
+{f:'125',d:[2025,6,8],t:'Lari di rumput',c:'Polo biru, langkah kecil yang penuh semangat.',m:['petualang','ceria']},
+{f:'119',d:[2025,8,9],t:'Ulang tahun ke-2',c:'Di hari ulang tahunnya, Kai bergaya pakai kacamata hitam.',m:['gaya']},
+{f:'113',d:[2025,8,18],t:'Waktunya musik',c:'Headphone besar dan wajah serius. Kai sedang menikmati lagu.',m:['gaya','main']},
+{f:'111',d:[2025,9,1],t:'Kolam bola',c:'Kalau ada kolam bola, Kai pasti betah lama.',m:['main']},
+{f:'077',d:[2026,0,13],t:'Topi terbalik',c:'Gaya santai saat makan siang bersama keluarga.',m:['gaya']},
+{f:'064',d:[2026,1,21],t:'Jepit dino',c:'Jepit rambut dinosaurus dan senyum manis.',m:['ceria','gaya']},
+{f:'063',d:[2026,2,3],t:'Teman baru',c:'Boneka hijau dari arcade langsung dipeluk erat.',m:['main','ceria']},
+{f:'061',d:[2026,2,17],t:'Ayunan',c:'Main ayunan dengan setelan biru favorit.',m:['main']},
+{f:'059',d:[2026,3,14],t:'Langit biru Bali',c:'Bucket hat, langit biru, dan senyum andalan Kai.',m:['ceria','petualang']},
+{f:'045',d:[2026,6,14],t:'Topi merah',c:'Pose malu-malu yang selalu bikin gemas.',m:['gaya','ceria']},
+{f:'020',d:[2026,9,11],t:'Buka hadiah',c:'Wajah penasaran Kai saat membuka hadiah baru.',m:['main','ceria']},
+{f:'018',d:[2026,9,15],t:'Main pasir',c:'Duduk santai di pantai, tangan penuh pasir.',m:['petualang']},
+{f:'016',d:[2026,9,17],t:'Baret biru',c:'Topi baret biru dan senyum lebar. Siap difoto.',m:['gaya','ceria']},
+{f:'007',d:[2026,10,13],t:'Gowes',c:'Helm terpasang, siap mengayuh sepeda roda tiga.',m:['petualang','main']},
+{f:'n028',d:[2026,10,16],t:'Batman bertopi Santa',c:'Kaos Batman dan topi Santa. Kai sudah siap menyambut Natal.',m:['gaya','main']},
+{f:'n026',d:[2026,10,18],t:'Siap Natal',c:'Topi Santa di samping pohon Natal pertama tahun ini.',m:['ceria','gaya']},
+{f:'n025',d:[2026,10,19],t:'Tawa sebelum gowes',c:'Helm sudah terpasang dan Kai tidak bisa berhenti tertawa.',m:['ceria','petualang']},
+{f:'n015',d:[2026,10,24],t:'Pemadam kebakaran',c:'Seragam merah dan helm pemadam. Hari ini Kai jadi pahlawan.',m:['main','gaya']},
+{f:'q094',d:[2026,6,11],t:'Welcome to Bali',c:'Berpose di depan papan selamat datang di Bali.',m:['petualang']},
+{f:'q090',d:[2026,6,19],t:'Main pasir',c:'Baju renang biru, kaki penuh pasir, senyum lebar.',m:['petualang','ceria']},
+{f:'q089',d:[2026,6,21],t:'Minta peluk',c:'Tangan terbuka lebar, siap memeluk siapa saja.',m:['ceria']},
+{f:'q088',d:[2026,6,22],t:'Jalan-jalan di pantai',c:'Topi bucket dan jaket kuning, jalan sore bersama anjing kecil.',m:['petualang']},
+{f:'q084',d:[2026,6,24],t:'Gitaris cilik',c:'Gitar besar dan piyama. Konser kecil di kamar.',m:['main','ceria']},
+{f:'q076',d:[2026,6,29],t:'Udeng Bali',c:'Memakai udeng dan bunga gemitir di acara adat.',m:['gaya','ceria']},
+{f:'q069',d:[2026,7,8],t:'Pembalap arcade',c:'Serius memegang setir di wahana arcade.',m:['main']},
+{f:'q067',d:[2026,7,13],t:'Rambut baru',c:'Selesai potong rambut, langsung senyum lebar.',m:['gaya','ceria']},
+{f:'q042',d:[2026,7,28],t:'Malam di taman',c:'Jersey biru dan lampu taman di malam hari.',m:['petualang','gaya']},
+{f:'q039',d:[2026,7,31],t:'Bola kuning',c:'Bola baru, langsung diperhatikan dengan serius.',m:['main']},
+{f:'q031',d:[2026,8,5],t:'Senyum di mobil',c:'Kaos kuning dan senyum manis di perjalanan.',m:['ceria']},
+{f:'q025',d:[2026,8,9],t:'Ulang tahun ke-3',c:'Di hari ulang tahun ketiganya, Kai main ayunan sarang di taman.',m:['main','petualang']},
+{f:'q023',d:[2026,8,14],t:'Keyboard baru',c:'Bangga memamerkan keyboard 37 tuts barunya.',m:['ceria','main']},
+{f:'q022',d:[2026,8,14],t:'Konser pertama',c:'Main keyboard sambil bernyanyi dengan mikrofon.',m:['main']},
+{f:'q001',d:[2026,8,27],t:'Senyum kemeja putih',c:'Kemeja putih rapi dan senyum paling lebar.',m:['ceria','gaya']},
+{f:'m119',d:[2026,8,30],t:'Rumah-rumahan',c:'Mengintip dari pagar rumah-rumahan sambil tertawa.',m:['ceria','main']},
+{f:'m116',d:[2026,8,30],t:'Kupluk cokelat',c:'Kupluk, jaket hijau, dan bibir monyong andalan.',m:['gaya','ceria']},
+{f:'m094',d:[2026,9,11],t:'Karya seni',c:'Bangga menunjukkan hasil kolase buatannya sendiri.',m:['main']},
+{f:'m088',d:[2026,9,14],t:'Belanja',c:'Duduk di troli dan ikut belanja di supermarket.',m:['main']},
+{f:'m049',d:[2026,9,31],t:'Topi dan kacamata',c:'Topi hitam dan kacamata. Gaya di kursi mobil.',m:['gaya']},
+{f:'m048',d:[2026,10,1],t:'Pose andalan',c:'Sweater bebek dan bibir monyong di restoran.',m:['gaya','ceria']},
+{f:'m044',d:[2026,10,7],t:'Mobil klasik',c:'Berdiri di samping mobil tua yang besar.',m:['petualang']},
+{f:'m021',d:[2026,10,22],t:'Kemeja garis',c:'Kemeja garis biru dan celana krem. Rapi sekali.',m:['gaya']},
+{f:'m019',d:[2026,10,23],t:'Kacamata hitam',c:'Kacamata hitam dan kaos biru. Siap jalan-jalan.',m:['gaya','petualang']},
+{f:'m014',d:[2026,10,24],t:'Montir cilik',c:'Seragam pemadam, berbaring di bawah mobil mainan.',m:['main']},
+{f:'m013',d:[2026,10,24],t:'Panjat jaring',c:'Memanjat jaring tali di taman bermain.',m:['petualang','main']}
+].map(p=>{const dt=new Date(...p.d);return{...p,dt,a:ageAt(dt),src:`img/kai-${p.f}.jpg`,ds:`${p.d[2]} ${MON[p.d[1]]} ${p.d[0]}`}}).sort((a,b)=>a.dt-b.dt);
+const LABEL={ceria:'Ceria',gaya:'Bergaya',petualang:'Petualang',main:'Bermain'};
+document.getElementById('age').textContent=ageTxt(ageAt(new Date()));
+
+/* mood + deck */
+const deck=document.getElementById('deck'),dots=document.getElementById('dots');
+let mood='ceria',stack=[],top=0;
+const rot=[-4,5,-8,3,7,-2];
+const drawDeck=()=>{
+ const n=stack.length;
+ deck.innerHTML=stack.map((p,i)=>{const k=(i-top+n)%n;return{p,k}}).sort((a,b)=>b.k-a.k).map(({p,k})=>`<figure class="pol" style="z-index:${20-k};transform:rotate(${k?rot[k%rot.length]:-2}deg) translateY(${Math.min(k,3)*4}px)"><img src="${p.src}" alt="${esc(p.t)}"><span>${esc(p.t)}<small>${esc(ageShort(p.a))}</small></span></figure>`).join('');
+ dots.innerHTML=stack.map((_,i)=>`<i class="${i===top?'on':''}"></i>`).join('');
+};
+const setMood=m=>{mood=m;document.body.dataset.mood=m;stack=P.filter(p=>p.m.includes(m)).slice(-6).reverse();top=0;drawDeck();
+ document.querySelectorAll('#moodChips .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.m===m));};
+let busy=false;
+deck.addEventListener('click',()=>{if(busy||stack.length<2)return;busy=true;const card=deck.lastElementChild;card.classList.add('out');setTimeout(()=>{top=(top+1)%stack.length;drawDeck();busy=false},380)});
+document.getElementById('moodChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setMood(b.dataset.m)});
+
+/* growth slider */
+const byDate=[...P].sort((a,b)=>a.dt-b.dt);
+const gR=document.getElementById('gRange'),gImg=document.getElementById('gImg');
+gR.max=byDate.length-1;
+document.getElementById('tMin').textContent=ageShort(byDate[0].a);
+document.getElementById('tMax').textContent=ageShort(byDate[byDate.length-1].a);
+const showG=i=>{const p=byDate[i];gImg.style.opacity=0;setTimeout(()=>{gImg.src=p.src;gImg.alt=p.t;gImg.style.opacity=1},150);
+ document.getElementById('gTag').textContent=p.t;document.getElementById('gAge').textContent=ageTxt(p.a);
+ document.getElementById('gDate').textContent=p.ds;document.getElementById('gCap').textContent=p.c;
+ gR.style.setProperty('--p',(i/(byDate.length-1)*100)+'%');gR.setAttribute('aria-valuetext',ageTxt(p.a)+', '+p.t)};
+gR.addEventListener('input',()=>showG(+gR.value));
+document.getElementById('gPrev').addEventListener('click',()=>{gR.value=Math.max(0,+gR.value-1);showG(+gR.value)});
+document.getElementById('gNext').addEventListener('click',()=>{gR.value=Math.min(byDate.length-1,+gR.value+1);showG(+gR.value)});
+gR.value=byDate.length-1;showG(byDate.length-1);
+
+/* favourites */
+const FAV=[
+{f:'007',t:'Naik kendaraan',s:'Sepeda, ayunan, mobil mainan',b:'Apa saja yang bisa dinaiki, Kai pasti mau coba. Helm dulu, baru gowes.'},
+{f:'018',t:'Pantai dan alam',s:'Pasir, rumput, langit biru',b:'Tinggal di Bali membuat Kai terbiasa main di pantai dan taman.'},
+{f:'119',t:'Aksesori',s:'Topi, kacamata, headphone',b:'Kai senang mencoba barang baru di kepala dan wajahnya, lalu berpose.'},
+{f:'111',t:'Playground',s:'Kolam bola dan arcade',b:'Tempat bermain dalam ruangan selalu jadi tujuan favorit di akhir pekan.'}
+];
+const favs=document.getElementById('favs');
+favs.innerHTML=FAV.map(x=>`<button class="fav" type="button" aria-expanded="false"><img src="img/kai-${x.f}.jpg" alt=""><div class="front"><h3>${esc(x.t)}</h3><small>${esc(x.s)}</small></div><div class="back"><h3>${esc(x.t)}</h3><p>${esc(x.b)}</p></div></button>`).join('');
+favs.addEventListener('click',e=>{const b=e.target.closest('.fav');if(!b)return;const o=b.classList.toggle('open');b.setAttribute('aria-expanded',o)});
+
+/* gallery */
+const grid=document.getElementById('grid'),gc=document.getElementById('galChips');
+let filt='semua',shown=[];
+gc.innerHTML=[['semua','Semua'],...Object.entries(LABEL)].map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${k==='semua'}">${v}</button>`).join('');
+const drawGrid=()=>{shown=[...P].reverse().filter(p=>filt==='semua'||p.m.includes(filt));
+ grid.innerHTML=shown.map((p,i)=>`<button class="tile" type="button" data-i="${i}" style="animation-delay:${Math.min(i,12)*40}ms"><img src="${p.src}" alt="${esc(p.t)}" loading="lazy"><span>${esc(ageShort(p.a))}</span></button>`).join('');
+ document.getElementById('count').textContent=shown.length+' foto';
+ gc.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.f===filt))};
+gc.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filt=b.dataset.f;drawGrid()});
+drawGrid();
+
+/* lightbox */
+const lb=document.getElementById('lb');let li=0;
+const showL=i=>{li=(i+shown.length)%shown.length;const p=shown[li];document.getElementById('lbImg').src=p.src;document.getElementById('lbImg').alt=p.t;
+ document.getElementById('lbT').textContent=p.t;document.getElementById('lbD').textContent=p.ds+' · umur '+ageTxt(p.a)};
+grid.addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;showL(+t.dataset.i);try{lb.showModal()}catch(err){lb.setAttribute('open','')}});
+document.getElementById('lbPrev').addEventListener('click',()=>showL(li-1));
+document.getElementById('lbNext').addEventListener('click',()=>showL(li+1));
+document.getElementById('lbClose').addEventListener('click',()=>lb.close());
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+lb.addEventListener('keydown',e=>{if(e.key==='ArrowRight')showL(li+1);if(e.key==='ArrowLeft')showL(li-1)});
+
+/* copy */
+const toast=document.getElementById('toast');let tt;
+const say=t=>{toast.textContent=t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2000)};
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);say('Tersalin')}catch(e){say('Silakan salin manual')}}));
+
+setMood('ceria');
+}
+</script>
+</body>
+</html>
